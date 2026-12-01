@@ -187,7 +187,7 @@ def modificar_livro():
     else:
         print("não foi possivel modificar o livro.")
 
-def resgistar_venda():
+def registrar_venda():
     acervo=ler_livros()
 
     if not acervo:
@@ -299,3 +299,55 @@ def excluir_livro():
 
     else:
         print("Livro não foi excluido.")
+
+def relatorio_estoque():
+    livros = ler_livros()
+
+    livros_baixo = [
+        livro for livro in livros
+        if livro["quantidade"] <= 2
+    ]
+
+    if not livros_baixo:
+        print("Não existem livros no estoque.")
+        return
+
+    print("\n===== RELATÓRIO DE ESTOQUE =====")
+
+    for livro in livros_baixo:
+        print("Código:", livro["codigo"])
+        print("Título:", livro["titulo"])
+        print("Quantidade:", livro["quantidade"])
+        print("-" * 35)
+
+def relatorio_genero():
+    livros = ler_livros()
+
+    if not livros:
+        print("O acervo está vazio.")
+        return
+
+    #cria dicionario com os generos literários
+    contagem_generos = {
+        genero: 0 for genero in GENEROS
+    }
+    #contar os titulos de cada genero
+    for livro in livros:
+        genero = livro["genero"]
+        contagem_generos[genero] += 1
+
+    print("\n===== RELATÓRIO POR GÊNERO =====")
+
+    for genero, quantidade in contagem_generos.items():
+        print(f"{genero}: {quantidade} títulos")
+
+def relatorio_total():
+    livros = ler_livros()
+
+    valor_total = 0
+
+    for livro in livros:
+        valor_total += livro["preco"] * livro["quantidade"]
+
+    print("\n===== VALOR TOTAL DO ACERVO =====")
+    print(f"Valor total: R$ {valor_total:.2f}")
