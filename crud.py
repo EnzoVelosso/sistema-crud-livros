@@ -5,8 +5,8 @@ from utils import (
     obter_preco,
     obter_quantidade,
 )
-from dados import GENEROS, ESTADO, isbn_cadastrados
-from arquivos import ler_livros, adicionar_livros
+from dados import GENEROS, ESTADOS
+from arquivos import ler_livros, adicionar_livros, salvar_livros
 
 def cadastrar_livros():
     livros_existentes = ler_livros()
@@ -18,8 +18,8 @@ def cadastrar_livros():
     titulo = obter_texto("Digite o título: ")
     autor = obter_texto("Digite o autor: ")
     isbn = obter_isbn(isbn_cadastrados)
-    genero = obter_opcao("Escolha o gênero: ", GENEROS)
-    estado = obter_opcao("Escolha o estado de conservação do livro: ", ESTADO)
+    genero = obter_opcao(GENEROS)
+    estado = obter_opcao(ESTADOS)
     preco = obter_preco()
     quantidade = obter_quantidade()
 
@@ -94,7 +94,18 @@ def consultar_livros():
         print("Qauantidade:", livro["quantidade"])
 
 def modificar_livro():
-    livros = ler_livros
+    livros = ler_livros()
+
+    if not livros:
+        print("O acervo está vazio.")
+        return
+    
+    #TESTE
+    print("\nLivros encontrados pelo programa:")
+
+    for livro in livros:
+        print("Código:", livro["codigo"], "| Título:", livro["titulo"])
+
     try:
         codigo = int(input("Digite o código do livro: "))
 
@@ -117,4 +128,44 @@ def modificar_livro():
 
     for chave, valor in livro_encontrado.items():
         print(f"{chave}: {valor}")
-        
+
+    # ALTERAÇÕES - TITULO
+    novo_titulo = input("Digite o novo título (Enter para manter): ").strip()
+
+    # ALTERAÇÕES - AUTOR
+    if novo_titulo != "":
+        livro_encontrado["titulo"] = novo_titulo
+
+    novo_autor = input("Digite o novo autor (Enter para manter): ").strip()
+
+    if novo_autor != "":
+        livro_encontrado["autor"] = novo_autor
+
+    # ALTERAÇÃO - ISBN
+    isbns_existentes = {
+        livro["isbn"] for livro in livros
+        if livro["codigo"] != codigo
+    }
+    isbn_atualizado = obter_isbn(isbns_existentes,livro_encontrado["isbn"])
+    livro_encontrado["isbn"] = isbn_atualizado
+
+    # ALTERAÇÃO - GÊNERO
+    genero_atualizado = obter_opcao(GENEROS,livro_encontrado["genero"])
+    livro_encontrado["genero"] = genero_atualizado
+
+    # Alteração do estado
+    estado_atualizado = obter_opcao(ESTADOS,livro_encontrado["estado"])
+
+    # ALTERAÇÃO - PREÇO
+    preco_atualizado = obter_preco(livro_encontrado["preco"])
+    livro_encontrado["preco"] = preco_atualizado
+
+    # ALTERAÇÃO - QUANTIDADE
+    quantidade_atualizada = obter_quantidade(livro_encontrado["quantidade"])
+    livro_encontrado["quantidade"] = quantidade_atualizada
+
+    #salvar alteração
+    if salvar_livros(livros):
+        print("Livro atualizado!")
+    else:
+        print("não foi possivel modificar o livro.")

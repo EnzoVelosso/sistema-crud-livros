@@ -7,22 +7,29 @@ def obter_texto(mensagem):
         elif texto == "":
             print("Digite algo.")
 
-def obter_isbn(isbns_cadastrados):
+def obter_isbn(isbns_cadastrados, isbn_atual = None):
     while True:
         isbn = input("Digite o ISBN do livro: ").strip()
 
+        if isbn == "" and isbn_atual is not None:
+            return isbn_atual
+
         if len(isbn) != 13:
-            print("O ISBN tem que possuir 13 dígitos(FAZ O L)")
+            print("O ISBN tem que possuir 13 dígitos")
 
         elif isbn in isbns_cadastrados:
             print("O ISBN já está cadastrado")
         else: return isbn 
 
-def obter_preco():
+def obter_preco(preco_atual = None):
     while True:
-        try:
-            preco = float(input("Digite o preço do livro: "))
+        entrada = input("Digite o preço do livro: ").strip()
 
+        if entrada == "" and preco_atual is not None:
+            return preco_atual
+        try:
+            preco = float(entrada)
+            
             if preco > 0:
                 return preco 
             elif preco < 0:
@@ -32,10 +39,14 @@ def obter_preco():
         except ValueError:
             print("Digite um valor válido.")  
 
-def obter_quantidade():
+def obter_quantidade(quantidade_atual = None):
     while True:
+        entrada = input("Digite a quantidade de livros: ").strip()
+
+        if entrada == "" and quantidade_atual is not None:
+            return quantidade_atual
         try:
-            quantidade = int(input("Digite a quantidade de livros: "))
+            quantidade = int(entrada)
 
             if quantidade >= 0:
                 return quantidade    
@@ -45,18 +56,22 @@ def obter_quantidade():
         except ValueError:
             print("Digite um valor válido.")     
 
-def obter_opcao(mensagem,opcoes ):
-    while True:
+def obter_opcao(opcoes,opcao_atual = None):
         while True:
             numero = 1 
             for opcao in opcoes:
                 print(f"{numero} - {opcao}")
                 numero = numero + 1
 
+            escolha = input("Digite o número da opção: ").strip()
+            
+            if escolha == "" and opcao_atual is not None:
+                return opcao_atual
+
             try:
-                escolha = int(input(mensagem))
-                if escolha >= 1 and escolha <= len(opcao):
-                    return opcoes[escolha]
+                escolha = int(escolha)
+                if escolha >= 1 and escolha <= len(opcoes):
+                    return opcoes[escolha - 1]
 
                 else:
                     print("opção inválida.")
