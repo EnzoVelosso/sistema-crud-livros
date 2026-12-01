@@ -169,3 +169,54 @@ def modificar_livro():
         print("Livro atualizado!")
     else:
         print("não foi possivel modificar o livro.")
+
+def resgistar_venda():
+    acervo=ler_livros()
+
+    if not acervo:
+        print("O acervo está vazio")
+        return
+    try:
+        codigo_livro=int(input("Digite o código do livro:"))
+    except ValueError:
+        print("Digite um código válido.")
+        return
+
+    livro_localizado=None
+
+    for livro_atual in acervo:
+        if livro_atual["codigo"] == codigo_livro:
+            livro_localizado = livro_atual
+            break
+
+    if livro_localizado is None:
+        print("Livro não encontrado.")
+        return
+
+    while True:
+        try:
+            quantidade_vendida = int(input("Digite a quantidade vedida: "))
+            if quantidade_vendida <= 0:
+                print("A quantidade deve ser maior que zero")
+            elif quantidade_vendida > livro_localizado["quantidade"]:
+                print("Estoque insuficiente.")
+            else:
+                break
+
+        except ValueError:
+            print("Digite uma quantidade inteira válida.")
+
+        #Atualização do estoque
+        livro_localizado["quantidade"] = (livro_localizado["quantidade"] - quantidade_vendida)
+
+        #Salvamento
+        if salvar_livros(acervo):
+            print("\n===== RESUMO DA VENDA =====")
+            print("Livro:", livro_localizado["titulo"])
+            print("Quantidade vendida:", quantidade_vendida)
+            print(f"Valor total: R$ {valor_total:.2f}")
+            print("Estoque restante:", livro_localizado["quantidade"])
+            print("\nVenda registrada com sucesso!")
+
+        else:
+            print("Não foi possível registrar a venda")
