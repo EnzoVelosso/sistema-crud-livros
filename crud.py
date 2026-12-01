@@ -52,7 +52,8 @@ def mostrar_livros ():
         print("O acervo está vazio.")
         return
 
-    print("======== ACERVO DE LIVROS ========\n")
+    print("\n======== ACERVO DE LIVROS ========\n")
+
     print(
         f"{'CÓDIGO':<8}"
         f"{'TÍTULO':<28}"
@@ -60,8 +61,24 @@ def mostrar_livros ():
         f"{'GÊNERO':<15}"
         f"{'PREÇO (R$)':>10}"
         f"{'QTD':>6}"
-        )
+    )
 
+    print("-" * 92)
+
+    for livro in livros:
+        titulo = livro["titulo"]
+
+        if len(titulo) > 25:
+            titulo = titulo[:25] + "..."
+
+        print(
+            f"{livro['codigo']:<8}"
+            f"{titulo:<28}"
+            f"{livro['autor']:<25}"
+            f"{livro['genero']:<15}"
+            f"{livro['preco']:>10.2f}"
+            f"{livro['quantidade']:>6}"
+        )
 def consultar_livros():
     livros = ler_livros()
 
@@ -193,6 +210,13 @@ def resgistar_venda():
         print("Livro não encontrado.")
         return
 
+    # Exibição das informações
+    print("\n===== LIVRO LOCALIZADO =====")
+    print("Título:", livro_localizado["titulo"])
+    print("Preço: R$", livro_localizado["preco"])
+    print("Estoque:", livro_localizado["quantidade"])
+    print("Estado:", livro_localizado["estado"])
+
     while True:
         try:
             quantidade_vendida = int(input("Digite a quantidade vedida: "))
@@ -206,17 +230,72 @@ def resgistar_venda():
         except ValueError:
             print("Digite uma quantidade inteira válida.")
 
-        #Atualização do estoque
-        livro_localizado["quantidade"] = (livro_localizado["quantidade"] - quantidade_vendida)
+    #Atualização do estoque
+    livro_localizado["quantidade"] = (livro_localizado["quantidade"] - quantidade_vendida)
+     # Cálculo do valor total
+    valor_total = livro_localizado["preco"] * quantidade_vendida
 
-        #Salvamento
-        if salvar_livros(acervo):
-            print("\n===== RESUMO DA VENDA =====")
-            print("Livro:", livro_localizado["titulo"])
-            print("Quantidade vendida:", quantidade_vendida)
-            print(f"Valor total: R$ {valor_total:.2f}")
-            print("Estoque restante:", livro_localizado["quantidade"])
-            print("\nVenda registrada com sucesso!")
+    # Aplicação do desconto de 20%
+    if livro_localizado["estado"] == "Regular":
+        valor_total = valor_total * 0.80
+
+    #Salvamento
+    if salvar_livros(acervo):
+        print("\n===== RESUMO DA VENDA =====")
+        print("Livro:", livro_localizado["titulo"])
+        print("Quantidade vendida:", quantidade_vendida)
+        print(f"Valor total: R$ {valor_total:.2f}")
+        print("Estoque restante:", livro_localizado["quantidade"])
+        print("\nVenda registrada com sucesso!")
+
+    else:
+        print("Não foi possível registrar a venda")
+
+def excluir_livro():
+    acervo = ler_livros()
+
+    if not acervo:
+        print("O acervo está vazio.")
+        return
+
+    try:
+        codigo_livro = int(input("Digite o código do livro: "))
+
+    except ValueError:
+        print("Digite um código válido.")
+        return
+
+    livro_localizado = None
+
+    for livro in acervo:
+        if livro["codigo"] == codigo_livro:
+            livro_localizado = livro
+            break
+
+    if livro_localizado is None:
+        print("Livro não encontrado.")
+        return
+
+    print("\n===== LIVRO ENCONTRADO =====")
+    print("Código:", livro_localizado["codigo"])
+    print("Título:", livro_localizado["titulo"])
+
+    while True:
+        confirmacao = input("Tem certeza de que deseja excluir este livro? (S/N): ").strip().upper()
+        if confirmacao == "S":
+            break
+
+        elif confirmacao == "N":
+            print("Exclusão cancelada.")
+            return
 
         else:
-            print("Não foi possível registrar a venda")
+            print("Opção inválida. Digite S ou N.")
+
+    acervo.remove(livro_localizado)
+
+    if salvar_livros(acervo):
+        print("Livro excluído!")
+
+    else:
+        print("Livro não foi excluido.")
