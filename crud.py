@@ -9,6 +9,12 @@ from dados import GENEROS, ESTADOS
 from arquivos import ler_livros, adicionar_livros, salvar_livros
 
 def cadastrar_livros():
+    """Solicita os dados de um novo livro, valida as entradas e o salva no acervo.
+    Carrega os livros existentes para evitar duplicidade de ISBN e gerar
+    automaticamente um código sequencial único. Em seguida, coleta título,
+    autor, ISBN, gênero, estado, preço e quantidade por meio das funções
+    auxiliares de validação e persiste o novo registro via `adicionar_livros()`.
+    """
     livros_existentes = ler_livros()
 
     isbn_cadastrados = {
@@ -47,6 +53,10 @@ def cadastrar_livros():
     print("Código:", codigo)
 
 def mostrar_livros ():
+    """Exibe todos os livros cadastrados no acervo em formato de tabela no terminal.
+    Carrega os registros com `ler_livros()`. Caso o acervo esteja vazio,
+    informa o usuário e encerra a exibição.
+    """
     livros = ler_livros()
     if not livros:
         print("O acervo está vazio.")
@@ -80,6 +90,11 @@ def mostrar_livros ():
             f"{livro['quantidade']:>6}"
         )
 def consultar_livros():
+    """Busca e exibe livros do acervo pelo código exato ou por trecho do título.
+    Solicita um termo de pesquisa ao usuário e percorre o acervo 
+    comparando com o código ou substrings do título. Exibe os
+    detalhes completos de todas as correspondências encontradas.
+    """
     livros = ler_livros()
 
     if not livros:
@@ -111,6 +126,12 @@ def consultar_livros():
         print("Qauantidade:", livro["quantidade"])
 
 def modificar_livro():
+    """Permite editar os dados de um livro existente identificado pelo código.
+    Lista os códigos e títulos disponíveis, solicita o código do livro alvo
+    e exibe seus dados atuais. Permite alterar título, autor, ISBN , gênero, 
+    estado, preço e quantidade,mantendo os valores atuais caso o usuário 
+    pressione Enter, e salva as alterações com `salvar_livros()`.
+    """
     livros = ler_livros()
 
     if not livros:
@@ -188,6 +209,12 @@ def modificar_livro():
         print("não foi possivel modificar o livro.")
 
 def registrar_venda():
+    """Registra a venda de exemplares de um livro e dá baixa no estoque.
+    Localiza o livro pelo código, valida se a quantidade vendida é positiva
+    e não ultrapassa o estoque disponível, calcula o valor total (aplicando
+    20% de desconto caso o estado do livro seja 'Regular') e atualiza o
+    arquivo por meio de `salvar_livros()`.
+    """
     acervo=ler_livros()
 
     if not acervo:
@@ -252,6 +279,11 @@ def registrar_venda():
         print("Não foi possível registrar a venda")
 
 def excluir_livro():
+    """Remove um livro do acervo após localizar pelo código e confirmar a ação.
+    Busca o registro pelo código informado, exibe código e título para
+    conferência, solicita confirmação explícita (`S` ou `N`) e, se confirmada,
+    remove o item da lista e persiste a mudança com `salvar_livros()`.
+    """
     acervo = ler_livros()
 
     if not acervo:
@@ -301,6 +333,10 @@ def excluir_livro():
         print("Livro não foi excluido.")
 
 def relatorio_estoque():
+    """Lista os livros com estoque baixo (quantidade menor ou igual a 2).
+    Filtra o acervo carregado por `ler_livros()` e exibe código, título e
+    quantidade atual dos exemplares que atingiram o nível crítico de reposição.
+    """
     livros = ler_livros()
 
     livros_baixo = [
@@ -321,6 +357,11 @@ def relatorio_estoque():
         print("-" * 35)
 
 def relatorio_genero():
+    """Exibe a contagem de títulos cadastrados agrupados por gênero literário.
+    Inicializa um contador zerado para cada gênero definido em `GENEROS`,
+    percorre todos os livros do acervo incrementando o respectivo gênero
+    e imprime o total de títulos por categoria.
+    """
     livros = ler_livros()
 
     if not livros:
@@ -342,6 +383,10 @@ def relatorio_genero():
         print(f"{genero}: {quantidade} títulos")
 
 def relatorio_total():
+    """Calcula e exibe o valor monetário total de todo o acervo em estoque.
+    Multiplica o preço unitário pela quantidade disponível de cada livro
+    cadastrado e imprime o somatório formatado em reais (R$).
+    """
     livros = ler_livros()
 
     valor_total = 0
